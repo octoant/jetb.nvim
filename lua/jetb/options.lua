@@ -9,3 +9,4 @@ vim.opt.fillchars = {
   eob = " ",
 }
 vim.opt.cursorline = true
+vim.opt.undofile = true

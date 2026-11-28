@@ -1,16 +1,40 @@
 return {
   {
+    "mason-org/mason.nvim",
+    build = ":MasonUpdate",
+    cmd = "Mason",
+    keys = {
+      { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" },
+    },
+    opts = {
+      ui = {
+        icons = {
+          package_installed = "✓",
+          package_pending = "➜",
+          package_uninstalled = "✗",
+        },
+      },
+    },
+  },
+
+  {
     "neovim/nvim-lspconfig",
     dependencies = {
-      { "mason-org/mason.nvim", cmd = "Mason", opts = {} },
-      { "mason-org/mason-lspconfig.nvim" },
+      "mason-org/mason.nvim",
+      "mason-org/mason-lspconfig.nvim",
     },
     event = { "BufReadPre", "BufNewFile" },
-    opts = {},
+    opts = {
+      servers = {
+        ["*"] = {},
+      },
+    },
     config = function(_, opts)
       for name, cfg in pairs(opts.servers) do
         vim.lsp.config(name, cfg)
-        vim.lsp.enable(name)
+        if name ~= "*" then
+          vim.lsp.enable(name)
+        end
       end
     end,
   },

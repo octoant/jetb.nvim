@@ -36,4 +36,7 @@ require("lazy").setup {
     patterns = { "octoant" },
     fallback = true,
   },
+  change_detection = {
+		notify = false,
+	},
 }

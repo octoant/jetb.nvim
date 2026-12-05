@@ -21,4 +21,4 @@
 ---@field name string
 --- Take over some of `servers`, then call `done(rest)` exactly once with the servers
 --- that were NOT taken over. May be asynchronous.
----@field handle fun(servers: jetb.lsp.Config[], done: fun(rest: jetb.lsp.Config[]))
+---@field handle fun(servers: table<string, jetb.lsp.Config>, done: fun(rest: table<string, jetb.lsp.Config>))

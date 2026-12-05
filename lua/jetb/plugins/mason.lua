@@ -53,17 +53,17 @@ end
 ---  - no mason package (not in mappings) or `never` -> false
 ---  - `always` -> true
 ---  - `auto`   -> true if already installed in mason or missing on the system
----@param server jetb.lsp.Config Resolved server.
+---@param name string Resolved server name.
 ---@param pkg? string Mason package from `mason_map()`; nil if not in mappings.
+---@param meta? table
 ---@return boolean
-local function should_install(server, pkg)
-  ---@type jetb.lsp.mason.Meta
-  local meta = vim.tbl_extend("force", DEFAULTS, server.meta or {})
+local function should_install(name, pkg, meta)
+  meta = vim.tbl_extend("force", DEFAULTS, meta or {})
 
   local mode = meta.mason_install
   if not INSTALL_MODES[mode] then
     vim.notify(
-      ('lsp: %s: unknown install mode %s, falling back to "auto"'):format(server.name, tostring(mode)),
+      ('lsp: %s: unknown install mode %s, falling back to "auto"'):format(name, tostring(mode)),
       vim.log.levels.WARN
     )
     mode = "auto"
@@ -71,11 +71,11 @@ local function should_install(server, pkg)
 
   if not pkg or mode == "never" then
     return false
-  elseif mode == "always" then
-    return true
-  else
-    return is_in_mason(pkg) or not require("jetb.lsp").is_executable(server.name)
   end
+  if mode == "always" then
+    return true
+  end
+  return is_in_mason(pkg) or not vim.fn.executable(pkg) == 1
 end
 
 return {
@@ -114,23 +114,23 @@ return {
         handle = function(servers, done)
           run_with_mason_map(function(mason_map)
             ---@type string[], string[]
-            local mason_ensure_installed, mason_enable = {}, {}
-            ---@type jetb.lsp.Config[]
+            local ensure_installed, mason_enable = {}, {}
+            ---@type table<string, jetb.lsp.Config>
             local rest = {}
 
-            for _, server in ipairs(servers) do
-              if should_install(server, mason_map[server.name]) then
-                mason_ensure_installed[#mason_ensure_installed + 1] = server.name
-                if server.enable then
-                  mason_enable[#mason_enable + 1] = server.name
+            for name, cfg in pairs(servers) do
+              if should_install(name, mason_map[name], cfg.meta) then
+                ensure_installed[#ensure_installed + 1] = name
+                if cfg.enable ~= false then
+                  mason_enable[#mason_enable + 1] = name
                 end
               else
-                rest[#rest + 1] = server
+                rest[name] = cfg
               end
             end
 
             require("mason-lspconfig").setup {
-              ensure_installed = mason_ensure_installed,
+              ensure_installed = ensure_installed,
               -- Only mason-managed servers with `enable ~= false`; `false` disables the feature
               automatic_enable = #mason_enable > 0 and mason_enable or false
             }

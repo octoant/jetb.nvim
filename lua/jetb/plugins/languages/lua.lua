@@ -1,6 +1,8 @@
 return {
   {
     "neovim/nvim-lspconfig",
+
+    ---@type jetb.lsp.Opts
     opts = {
       servers = {
         lua_ls = {

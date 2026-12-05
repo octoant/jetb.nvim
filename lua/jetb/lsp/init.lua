@@ -1,3 +1,5 @@
+local validator = require("jetb.internal.validator")
+
 local M = {}
 
 ---@type jetb.lsp.Middleware[]
@@ -31,15 +33,35 @@ end
 --- Configure servers, and run the middleware chain.
 ---@param opts? jetb.lsp.Opts
 function M.setup(opts)
+  opts = validator.assert(validator.object({
+    servers = validator.map(
+      validator.string(),
+      validator.union(
+        validator.boolean():transform(function(value) return { enable = value } end),
+        validator.object({
+          enable = validator.boolean():default(true),
+          meta   = validator.table():optional()
+        }, { unknown = "keep" })
+      )
+    ):default({})
+  }, { unknown = "keep" }), opts or {}, "opts")
+
   local servers = opts and opts.servers or {}
-
-
   for name, cfg in pairs(servers) do
     vim.lsp.config(name, cfg)
     if name ~= "*" then
       vim.lsp.enable(name)
     end
   end
+
+  -- vim.api.nvim_create_autocmd("LspAttach", {
+  --   callback = function(args)
+  --     local client = vim.lsp.get_client_by_id(args.data.client_id)
+  --     if client then
+  --       client.server_capabilities.semanticTokensProvider = nil
+  --     end
+  --   end,
+  -- })
 end
 
 return M

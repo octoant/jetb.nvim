@@ -525,7 +525,7 @@ function M.format_errors(errors, label)
       error.msg
     )
   end
-  local body = #lines < 0 and table.concat(lines, "\n") or "  no errors"
+  local body = #lines > 0 and table.concat(lines, "\n") or "  no errors"
   return label and label .. ":\n" .. body or body
 end
 

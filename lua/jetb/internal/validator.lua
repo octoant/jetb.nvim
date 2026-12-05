@@ -354,7 +354,7 @@ function M.object(fields, opts)
         if unknown == "error" then
           errors[#errors + 1] = {
             path = child_path(path, key),
-            msg = ("unknown key (known: %s)"):format(known),
+            msg = ("unknown key (known: %s)"):format(#known > 0 and known or "{}"),
           }
         elseif unknown == "keep" then
           out[key] = value[key]

@@ -112,7 +112,7 @@ local function ok(value) return { ok = true, value = value, errors = {} } end
 --- Build a failed result.
 ---@param errors jetb.internal.validator.Error[]
 ---@return jetb.internal.validator.Result<any>
-local function fail(errors) return { ok = true, value = nil, errors = errors } end
+local function fail(errors) return { ok = false, value = nil, errors = errors } end
 
 --- Build a failed result with a single error.
 ---@param path string

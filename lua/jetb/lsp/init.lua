@@ -1,4 +1,5 @@
 local validator = require("jetb.internal.validator")
+local S         = require("jetb.internal.validator.schema")
 
 local M = {}
 
@@ -73,18 +74,19 @@ end
 --- Configure servers, and run the middleware chain.
 ---@param opts? jetb.lsp.Opts
 function M.setup(opts)
-  opts = validator.assert(validator.object({
-    servers = validator.map(
-      validator.string(),
-      validator.union(
-        validator.boolean():transform(function(value) return { enable = value } end),
-        validator.object({
-          enable = validator.boolean():default(true),
-          meta   = validator.table():optional()
-        }, { unknown = "keep" })
+  local schema = S.object({
+    servers = S.map(
+      S.string,
+      S.union(
+        S.boolean:map(function(value) return { enable = value } end),
+        S.object {
+          enable = S.boolean:default(true),
+          meta   = S.table:optional(),
+        }
       )
-    ):default({})
-  }, { unknown = "keep" }), opts or {}, "opts")
+    )
+  }):default({})
+  opts = validator.assert(schema, opts or {}, "opts", { unknown = "keep" })
 
   local servers = resolve(opts.servers)
   for name, cfg in pairs(servers) do

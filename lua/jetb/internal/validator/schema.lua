@@ -54,11 +54,17 @@ local util  = require("jetb.internal.validator.util")
 -- Types
 -- =============================================================================
 
+--- What to do with keys that an `object` schema does not declare.
+---@alias jetb.internal.validator.UnknownPolicy
+---| "error"  # report them as errors (catches typos)
+---| "strip"  # silently drop them
+---| "keep"   # copy them into the result as-is
+
 --- Per-call validation options. They travel with the value down through every
 --- node, so constructors that validate children must pass `ctx` on
 --- (`child:validate(v, path, ctx)`).
 ---@class jetb.internal.validator.Context
----@field unknown? "error"|"strip"|"keep" Default policy for keys not declared in an `object` schema: `"error"` reports them (default), `"strip"` drops them, `"keep"` copies them as-is. An `object` that sets its own `unknown` option keeps it.
+---@field unknown? jetb.internal.validator.UnknownPolicy Default policy for keys not declared in an `object` schema (default `"error"`). An `object` that sets its own `unknown` option keeps it.
 
 --- A schema node. Create instances with the constructors on the `schema` module
 --- (`schema.string()`, `schema.object()`, ...) and refine them with the
@@ -326,7 +332,7 @@ local append = util.append
 
 --- Options for `schema.object`.
 ---@class jetb.internal.validator.ObjectOpts
----@field unknown? "error"|"strip"|"keep" What to do with keys that are not declared in the schema: `"error"` reports them (catches typos), `"strip"` silently drops them, `"keep"` copies them as-is. When omitted, the policy comes from the `unknown` option passed to `validate()` / `assert()` (default `"error"`). When set, it is pinned and the call-level option does not override it.
+---@field unknown? jetb.internal.validator.UnknownPolicy What to do with keys that are not declared in the schema. When omitted, the policy comes from the `unknown` option passed to `validate()` / `assert()` (default `"error"`). When set, it is pinned and the call-level option does not override it.
 
 --- A table with a fixed set of keys, each validated by its own schema.
 --- Missing keys are validated as `nil`, so a field is required unless its schema

@@ -37,7 +37,9 @@
 --- ---@return jetb.internal.validator.Schema<string>
 --- local function nonempty()
 ---   return s.new("non-empty string", function(val, path)
----     if type(val) ~= string then return s.mismatch(path, "string", val) end
+---     if type(val) ~= string then
+---       return s.mismatch(path, "string", val)
+---     end
 ---     if val == "" then return s.fail_at(path, "must not be empty") end
 ---     return s.ok(val)
 ---   end)

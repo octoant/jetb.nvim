@@ -32,14 +32,4 @@ function M.append(path, key)
   return path ~= "" and (path .. "." .. tostring(key)) or tostring(key)
 end
 
---- Append all items of `src` to `dest`.
----@generic T
----@param dest T[]
----@param src T[]
-function M.extend(dest, src)
-  for _, val in ipairs(src) do
-    dest[#dest + 1] = val
-  end
-end
-
 return M

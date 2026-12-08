@@ -47,39 +47,12 @@
 --- ```
 ---@brief ]]
 
-local util = require("jetb.internal.validator.util")
+local error = require("jetb.internal.validator.error")
+local util  = require("jetb.internal.validator.util")
 
 -- =============================================================================
 -- Types
 -- =============================================================================
-
---- A single validation error.
----@class jetb.internal.validator.Error
----@field path string Path to the offending value: `""` for the root, otherwise e.g. `servers.lua_ls.settings`.
----@field msg string Human-readable description of the problem.
----@field kind? "type" Internal marker: set when the value has the wrong type/shape altogether. Used by `union` to tell "wrong branch" from "right branch, invalid inside".
-
---- Ordered list of validation errors. Index it like an array (`errors[1].path`),
---- or render it with `errors:format()`; `tostring(errors)` does the same.
----@class jetb.internal.validator.ErrorList
----@field [integer] jetb.internal.validator.Error
-local ErrorList = {}
-ErrorList.__index = ErrorList
-
---- Render the errors as a multi-line string, one `  path: message` line per
---- error. The root is shown as `<root>`.
----@param label? string Optional heading, printed as `label:` before the list.
----@return string
-function ErrorList:format(label)
-  local lines = {}
-  for _, err in ipairs(self) do
-    lines[#lines + 1] = ("  %s: %s"):format(err.path == "" and "<root>" or err.path, err.msg)
-  end
-  local body = #lines > 0 and table.concat(lines, "\n") or "  no errors"
-  return label and (label .. ":\n" .. body) or body
-end
-
-ErrorList.__tostring = function(self) return self:format() end
 
 --- Per-call validation options. They travel with the value down through every
 --- node, so constructors that validate children must pass `ctx` on
@@ -125,7 +98,7 @@ end
 ---@return nil
 ---@return jetb.internal.validator.ErrorList errs
 function S.fail(errs)
-  return nil, setmetatable(errs, ErrorList)
+  return nil, error.list(errs)
 end
 
 --- Build a failed result with a single error.
@@ -135,7 +108,7 @@ end
 ---@return nil
 ---@return jetb.internal.validator.ErrorList errs
 function S.fail_at(path, msg, kind)
-  return S.fail({ { path = path, msg = msg, kind = kind } })
+  return S.fail({ error.new(path, msg, kind) })
 end
 
 --- Build a "wrong type/shape" failure: `expected <expected>, got <value>`.
@@ -350,7 +323,6 @@ S.literal = S.enum
 -- =============================================================================
 
 local append = util.append
-local extend = util.extend
 
 --- Options for `schema.object`.
 ---@class jetb.internal.validator.ObjectOpts
@@ -386,7 +358,7 @@ function S.object(fields, opts)
     for _, key in ipairs(keys) do
       local nnval, nerrs = fields[key]._fn(val[key], append(path, key), ctx)
       if nerrs then
-        extend(errs, nerrs)
+        errs:append(nerrs)
       else
         nval[key] = nnval
       end
@@ -427,7 +399,7 @@ function S.array(item)
     for i = 1, #val do
       local nnval, nerrs = item._fn(val[i], append(path, i), ctx)
       if nerrs then
-        extend(errs, nerrs)
+        errs:append(nerrs)
       else
         nval[i] = nnval
       end
@@ -456,9 +428,9 @@ function S.map(key, value)
       local kval, kerrs = key._fn(k, cpath, ctx)
       local vval, verrs = value._fn(val[k], cpath, ctx)
       if kerrs then
-        extend(errs, kerrs)
+        errs:append(kerrs)
       elseif verrs then
-        extend(errs, verrs)
+        errs:append(verrs)
       else
         nval[kval] = vval
       end

@@ -143,11 +143,10 @@ local ok, fail, fail_at, mismatch, new = S.ok, S.fail, S.fail_at, S.mismatch, S.
 
 --- Validate `value` against this schema.
 ---@param value any
----@param path? string Path prefix used in error messages (default `""`).
 ---@param ctx jetb.internal.validator.Context|nil Per-call options (default: none).
 ---@return T
 ---@return jetb.internal.validator.ErrorList? errs
-function Schema:validate(value, path, ctx)
+function Schema:validate(value, ctx)
   local schema = S.object({
     unknown = S.enum("error", "strip", "keep"):optional(),
   }):default(EMPTY_CTX)
@@ -156,7 +155,7 @@ function Schema:validate(value, path, ctx)
   if errs then
     error(errs:format("validate"), 0)
   end
-  return self._fn(value, path or "", opts)
+  return self._fn(value, "", opts)
 end
 
 --- Allow the value to be absent. `nil` passes and stays `nil`.

@@ -30,7 +30,7 @@ local M = {}
 ---@return T
 ---@return jetb.internal.validator.ErrorList?
 function M.validate(schema, value, opts)
-  return schema:validate(value, "", opts)
+  return schema:validate(value, opts)
 end
 
 --- Return the normalized value, or raise an error (level 0, no traceback

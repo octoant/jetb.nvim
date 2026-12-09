@@ -32,6 +32,11 @@ jobs:
           neovim: true
           version: ${{ matrix.neovim }}
 
+      # lazy.minit installs luassert via hererocks, which compiles Lua 5.1 with
+      # readline support; the runner image does not ship the headers.
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libreadline-dev
+
       - name: Test cache
         uses: actions/cache@v5
         with:
@@ -39,6 +44,5 @@ jobs:
           key: ${{ runner.os }}-tests-${{ matrix.neovim }}=${{ hashFiles('tests/minit.lua') }}
 
       # lazy.minit bootstraps lazy.nvim, mini.test and luassert into `.tests/`.
-      # Exits non-zero if any case fails.
       - name: Run tests
         run: nvim -l tests/minit.lua --minitest

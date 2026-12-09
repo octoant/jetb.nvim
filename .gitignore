@@ -1,0 +1,2 @@
+# lazy.minit installs plugins and luarocks here (see spec/minit.lua)
+.tests/

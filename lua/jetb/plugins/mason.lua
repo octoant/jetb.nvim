@@ -75,7 +75,7 @@ local function should_install(name, pkg, meta)
   if mode == "always" then
     return true
   end
-  return is_in_mason(pkg) or not vim.fn.executable(pkg) == 1
+  return is_in_mason(pkg) or vim.fn.executable(pkg) ~= 1
 end
 
 return {

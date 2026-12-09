@@ -47,8 +47,8 @@
 --- ```
 ---@brief ]]
 
-local error = require("jetb.internal.validator.error")
-local util  = require("jetb.internal.validator.util")
+local errors = require("jetb.internal.validator.errors")
+local util   = require("jetb.internal.validator.util")
 
 -- =============================================================================
 -- Types
@@ -104,7 +104,7 @@ end
 ---@return nil
 ---@return jetb.internal.validator.ErrorList errs
 function S.fail(errs)
-  return nil, error.list(errs)
+  return nil, errors.list(errs)
 end
 
 --- Build a failed result with a single error.
@@ -114,7 +114,7 @@ end
 ---@return nil
 ---@return jetb.internal.validator.ErrorList errs
 function S.fail_at(path, msg, kind)
-  return S.fail({ error.new(path, msg, kind) })
+  return S.fail({ errors.new(path, msg, kind) })
 end
 
 --- Build a "wrong type/shape" failure: `expected <expected>, got <value>`.
@@ -357,7 +357,7 @@ function S.object(fields, opts)
     if type(val) ~= "table" then
       return mismatch(path, "table", val)
     end
-    local nval, errs = {}, {}
+    local nval, errs = {}, errors.list()
     local unknown = pinned or ctx.unknown or "error"
 
     for _, key in ipairs(keys) do
@@ -400,7 +400,7 @@ function S.array(item)
     if not vim.islist(val) then
       return mismatch(path, "list", val)
     end
-    local nval, errs = {}, {}
+    local nval, errs = {}, errors.list()
     for i = 1, #val do
       local nnval, nerrs = item._fn(val[i], append(path, i), ctx)
       if nerrs then
@@ -427,7 +427,7 @@ function S.map(key, value)
     if type(val) ~= "table" then
       return mismatch(path, "table", val)
     end
-    local nval, errs = {}, {}
+    local nval, errs = {}, errors.list()
     for _, k in ipairs(vim.tbl_keys(val)) do
       local cpath = append(path, k)
       local kval, kerrs = key._fn(k, cpath, ctx)
